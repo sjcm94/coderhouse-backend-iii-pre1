@@ -17,3 +17,11 @@ describe('Logger', () => {
     expectError(response, 'ROUTE_NOT_FOUND', 'La ruta solicitada no existe.');
   });
 });
+
+describe('Archivos de Winston', () => {
+  it('en test usa combined.log y error.log sin consola', () => {
+    const { logger } = require('../src/config/logger');
+    expect(logger.transports.map(t => t.filename)).to.have.members(['combined.log', 'error.log']);
+    expect(logger.transports.find(t => t.filename === 'error.log').level).to.equal('error');
+  });
+});

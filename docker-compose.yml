@@ -1,0 +1,36 @@
+services:
+  mongo:
+    image: mongo:7.0
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "quit(db.adminCommand({ping:1}).ok === 1 ? 0 : 1)"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+      start_period: 10s
+
+  api:
+    build: .
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      PORT: "3000"
+      NODE_ENV: "${NODE_ENV:-development}"
+      MONGODB_URI: "mongodb://mongo:27017/shipnow"
+      UPLOADS_DIR: "/app/uploads"
+      LOG_LEVEL: "${LOG_LEVEL:-}"
+      SWAGGER_ENABLED: "${SWAGGER_ENABLED:-}"
+    ports:
+      - "127.0.0.1:${PORT:-3000}:3000"
+    volumes:
+      - api_logs:/app/logs
+      - api_uploads:/app/uploads
+
+volumes:
+  mongo_data:
+  api_logs:
+  api_uploads:

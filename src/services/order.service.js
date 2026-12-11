@@ -3,7 +3,8 @@ const orderRepository = require('../repositories/order.repository');
 const userRepository = require('../repositories/user.repository');
 const { logger } = require('../config/logger');
 const AppError = require('../errors/app.error');
-const { ORDER_STATUS, ORDER_PRIORITY, USER_ROLES } = require('../constants');
+const { validateFile, associateFile } = require('./upload.service');
+const { DOCUMENT_TYPE, ORDER_STATUS, ORDER_PRIORITY, USER_ROLES } = require('../constants');
 const { validateId, validateStatus } = require('./shipment-validation');
 
 function getAll(query = {}) {
@@ -28,13 +29,13 @@ async function create(data) {
     throw new AppError('INVALID_ORDER_PRIORITY');
   }
 
-  if (!Array.isArray(items) || items.length === 0) {
+  if (!Array.isArray(items) || items.length === 0 || items.length > 50) {
     throw new AppError('INVALID_ORDER_ITEMS');
   }
 
   const validItems = items.map((item) => {
     const { name, quantity } = item ?? {};
-    if (typeof name !== 'string' || !name.trim() || !Number.isSafeInteger(quantity) || quantity < 1) {
+    if (typeof name !== 'string' || !name.trim() || name.trim().length > 120 || !Number.isSafeInteger(quantity) || quantity < 1) {
       throw new AppError('INVALID_ORDER_ITEMS');
     }
     return { name: name.trim(), quantity };
@@ -48,10 +49,21 @@ async function create(data) {
     userId,
     priority,
     items: validItems,
-    status: ORDER_STATUS.PENDING,
   });
   logger.info('Pedido creado', { pedidoId: String(order._id) });
   return order;
 }
 
-module.exports = { getAll, getById, create };
+async function uploadFile(id, file) {
+  validateId(id);
+  validateFile(file);
+  const order = await getById(id);
+  const updated = await associateFile({
+    file, documentType: DOCUMENT_TYPE.DELIVERY_PROOF,
+    persist: (metadata) => orderRepository.addFile(id, metadata),
+    notFoundCode: 'ORDER_NOT_FOUND',
+  });
+  return { ...updated, status: order.status };
+}
+
+module.exports = { getAll, getById, create, uploadFile };

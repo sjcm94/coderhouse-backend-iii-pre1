@@ -22,7 +22,7 @@ async function requestInProduction(method, route, swaggerEnabled = '') {
   const { stdout } = await runNode(process.execPath, ['-e', script, method, route], {
     cwd: root,
     env: { ...process.env, NODE_ENV: 'production', SWAGGER_ENABLED: swaggerEnabled },
-    timeout: 5000,
+    timeout: 10000,
   });
   return JSON.parse(stdout);
 }

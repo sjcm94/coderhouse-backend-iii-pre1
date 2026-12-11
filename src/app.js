@@ -13,7 +13,9 @@ const { notFound, handleError } = require('./middlewares/error.middleware');
 const app = express();
 
 app.use(logRequest);
-app.use(express.json());
+app.disable('x-powered-by');
+app.use(express.json({ limit: '100kb' }));
+app.use('/api/shipments', require('./routes/shipment.routes'));
 app.use('/api/products', productRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/orders', orderRoutes);

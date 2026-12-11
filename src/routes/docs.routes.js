@@ -1,17 +1,10 @@
 const { Router } = require('express');
-const swaggerUi = require('swagger-ui-express');
-const specification = require('../config/swagger');
-const { notFound } = require('../middlewares/error.middleware');
+const docs = require('../controllers/docs.controller');
 
 const router = Router();
-
-router.use((req, res, next) => {
-  if (!require('../config').swaggerEnabled) return notFound(req, res, next);
-  next();
-});
-
-router.get('/openapi.json', (req, res) => res.json(specification));
-router.use(swaggerUi.serve);
-router.get('/', swaggerUi.setup(specification, { swaggerOptions: { validatorUrl: null } }));
+router.use(docs.enabled);
+router.get('/openapi.json', docs.openapi);
+router.use(docs.assets);
+router.get('/', docs.ui);
 
 module.exports = router;

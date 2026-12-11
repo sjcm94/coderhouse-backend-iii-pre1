@@ -1,19 +1,7 @@
-const { logger } = require('../config/logger');
-const AppError = require('../errors/app.error');
+const service = require('../services/logger.service');
 
 function testLogger(req, res) {
-  const { nodeEnv } = require('../config');
-
-  if (nodeEnv === 'production') {
-    throw new AppError('ROUTE_NOT_FOUND');
-  }
-
-  const levels = Object.keys(logger.levels).reverse();
-  for (const level of levels) {
-    logger.log(level, `Prueba del logger: ${level}`);
-  }
-
-  res.status(200).json({ message: 'Prueba del logger registrada.', niveles: levels });
+  res.json(service.testLogger());
 }
 
 module.exports = { testLogger };

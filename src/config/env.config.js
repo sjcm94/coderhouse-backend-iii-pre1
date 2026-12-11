@@ -1,7 +1,7 @@
 const path = require('node:path');
 const dotenv = require('dotenv');
 
-dotenv.config();
+if (process.env.NODE_ENV !== 'test') dotenv.config();
 
 const requiredVariables = ['PORT', 'MONGODB_URI', 'NODE_ENV'];
 

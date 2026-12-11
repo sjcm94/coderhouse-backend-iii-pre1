@@ -35,3 +35,18 @@ describe('Swagger', () => {
     expectError(response, 'ROUTE_NOT_FOUND', 'La ruta solicitada no existe.');
   });
 });
+
+describe('Documentación de envíos', () => {
+  it('incluye el CRUD, el tracking y las rutas de comprobantes', async () => {
+    const { body: spec } = await api.get('/api/docs/openapi.json').expect(200);
+    expect(spec.components.schemas).to.include.keys('Shipment', 'User', 'ErrorResponse', 'SuccessResponse');
+    expect(spec.paths['/api/shipments']).to.include.keys('get', 'post');
+    expect(spec.paths['/api/shipments/{id}']).to.include.keys('get', 'patch', 'delete');
+    expect(spec.paths['/api/shipments/tracking/{code}'].get.responses).to.include.keys('200', '400', '404');
+    for (const resource of ['orders', 'shipments', 'deliveries']) {
+      const operation = spec.paths['/api/' + resource + '/{id}/proofs'].post;
+      expect(operation.requestBody.content['multipart/form-data'].schema.required).to.deep.equal(['file']);
+      expect(operation.responses).to.include.keys('201', '400', '404', '413', '415');
+    }
+  });
+});

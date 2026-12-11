@@ -1,5 +1,6 @@
 const User = require('../models/user.model');
 
+const { addAttachment } = require('./attachment.repository');
 const fields = '_id name email role';
 
 function getAll({ skip, limit }) {
@@ -30,11 +31,7 @@ async function create(data) {
 }
 
 function addFile(id, metadata) {
-  return User.findByIdAndUpdate(
-    id,
-    { $push: { documents: metadata } },
-    { new: true, runValidators: true },
-  ).select(fields + ' documents').lean();
+  return addAttachment(User, id, 'documents', metadata, fields);
 }
 
 module.exports = { getAll, getById, addFile, create };

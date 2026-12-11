@@ -13,6 +13,7 @@ function notFound(req, res, next) {
 }
 
 function handleError(error, req, res, next) {
+  if (error instanceof URIError && error.status === 400) error = new AppError('INVALID_URL');
   const appError = error instanceof AppError
     ? error
     : new AppError(BODY_ERROR_CODES[error.type] ?? 'INTERNAL_ERROR');
@@ -21,7 +22,7 @@ function handleError(error, req, res, next) {
   logger.log(level, appError.message, {
     codigo: appError.code,
     metodo: req.method,
-    ruta: req.path.slice(0, 160),
+    ruta: req.path.replace(/\/tracking\/[^/]+/i, '/tracking/:code').slice(0, 160),
     tipo: error.cause?.name ?? error.name,
   });
 

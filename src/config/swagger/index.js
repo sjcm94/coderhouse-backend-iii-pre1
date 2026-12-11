@@ -7,16 +7,17 @@ module.exports = {
   info: {
     title: 'ShipNow API',
     version,
-    description: 'API de práctica para consultar productos, usuarios, pedidos y entregas. Incluye rutas para generar datos de prueba y comprobar los logs.',
+    description: 'Crea un cliente y un pedido. Registra el envío, asigna un repartidor y consulta su recorrido con el código de seguimiento. Los mocks y la prueba de logs se restringen en producción.',
   },
   servers: [
     { url: '/', description: 'Servidor donde se abrió Swagger UI' },
     { url: 'http://localhost:3000', description: 'Servidor local con el puerto del README' },
   ],
   tags: [
+    { name: 'Shipments', description: 'Envíos, comprobantes y seguimiento' },
     { name: 'Users', description: 'Usuarios de ShipNow' },
-    { name: 'Orders', description: 'Consultas de pedidos guardados' },
-    { name: 'Deliveries', description: 'Consultas de entregas guardadas' },
+    { name: 'Orders', description: 'Pedidos y comprobantes' },
+    { name: 'Deliveries', description: 'Entregas y comprobantes de los envíos' },
     { name: 'Mocks', description: 'Generación y carga de datos de prueba' },
     { name: 'Logger', description: 'Validación de niveles de logging' },
     { name: 'Products', description: 'Catálogo de productos' },

@@ -12,4 +12,8 @@ async function create(req, res) {
   res.status(201).json(await orderService.create(req.body));
 }
 
-module.exports = { getAll, getById, create };
+async function uploadFile(req, res) {
+  res.status(201).json({ order: await orderService.uploadFile(req.params.id, req.file) });
+}
+
+module.exports = { getAll, getById, create, uploadFile };

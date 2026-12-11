@@ -11,6 +11,7 @@ const signatures = {
 
 function validateFile(file) {
   if (!file || file.size === 0) throw new AppError('FILE_REQUIRED');
+  if (file.originalname.length > 255) throw new AppError('INVALID_MULTIPART');
   if (file.size > MAX_FILE_SIZE) throw new AppError('FILE_TOO_LARGE');
 
   if (!Object.hasOwn(SUPPORTED_FILES, file.mimetype)) throw new AppError('INVALID_FILE_TYPE');
@@ -31,6 +32,11 @@ async function associateFile({ file, documentType, persist, notFoundCode }) {
   } catch (error) {
     if (saved) await removeFile(saved.fullPath);
     throw new AppError('FILE_SAVE_FAILED', { cause: error });
+  }
+
+  if (entity?.limitReached) {
+    await removeFile(saved.fullPath);
+    throw new AppError('ATTACHMENT_LIMIT');
   }
 
   if (!entity) {

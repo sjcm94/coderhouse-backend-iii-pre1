@@ -5,7 +5,7 @@ const Delivery = require('../models/delivery.model');
 async function insertBatch({ users, orders = [], deliveries = [] }) {
   const groups = [
     { model: User, records: users },
-    { model: Order, records: orders },
+    { model: Order, records: orders.map(({ status, ...order }) => order) },
     { model: Delivery, records: deliveries },
   ];
 

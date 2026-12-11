@@ -1,15 +1,14 @@
 const { once } = require('node:events');
-const { logger, configureLogger } = require('./config/logger');
+const { logger } = require('./config/logger');
 
 async function start() {
   const config = require('./config');
-  configureLogger(config.logLevel);
 
   const database = require('./repositories/database');
   const app = require('./app');
 
   try {
-    await database.connect(config.mongoUri);
+    await database.connect(config.mongoUri, { serverSelectionTimeoutMS: 5000 });
   } catch (error) {
     throw new Error('No se pudo iniciar MongoDB. Revisa MONGODB_URI y el acceso a la base de datos.', {
       cause: error,
@@ -56,5 +55,7 @@ start().catch(async (error) => {
     await require('./repositories/database').disconnect();
   } catch {
     logger.error('No se pudo cerrar la conexión con MongoDB.');
+  } finally {
+    logger.end();
   }
 });

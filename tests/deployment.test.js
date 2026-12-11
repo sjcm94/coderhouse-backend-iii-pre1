@@ -85,3 +85,11 @@ describe('Performance y preparación para producción', () => {
     expect(response.body.paths).to.include.key('/api/health');
   });
 });
+
+describe('Disponibilidad de MongoDB', () => {
+  it('responde 503 si el proceso no tiene conexión con la base', async () => {
+    const response = await requestInProduction('get', '/api/health');
+    expect(response.status).to.equal(503);
+    expectError(response, 'DATABASE_UNAVAILABLE', 'La base de datos no está disponible.');
+  });
+});

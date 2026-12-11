@@ -10,7 +10,7 @@ function getAll(query) {
 async function create(data = {}) {
   const { name, price, stock } = data ?? {};
 
-  if (typeof name !== 'string' || !name.trim()) {
+  if (typeof name !== 'string' || !name.trim() || name.trim().length > 120) {
     throw new AppError('INVALID_PRODUCT_NAME');
   }
 

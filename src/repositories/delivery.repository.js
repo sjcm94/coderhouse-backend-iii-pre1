@@ -1,5 +1,6 @@
 const Delivery = require('../models/delivery.model');
 
+const { addAttachment } = require('./attachment.repository');
 const fields = '_id orderId driverId status';
 
 function getAll(status, { skip, limit }) {
@@ -17,11 +18,7 @@ function getById(id) {
 }
 
 function addFile(id, metadata) {
-  return Delivery.findByIdAndUpdate(
-    id,
-    { $push: { proofs: metadata } },
-    { new: true, runValidators: true },
-  ).select(fields + ' proofs').lean();
+  return addAttachment(Delivery, id, 'proofs', metadata, fields);
 }
 
 module.exports = { getAll, getById, addFile };

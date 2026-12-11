@@ -1,18 +1,66 @@
 const {
-  USER_ROLES, PRODUCT_STATUS, ORDER_STATUS, ORDER_PRIORITY, DELIVERY_STATUS, DOCUMENT_TYPE,
+  SHIPMENT_STATUS, MAX_ATTACHMENTS, USER_ROLES, PRODUCT_STATUS, ORDER_STATUS, ORDER_PRIORITY, DELIVERY_STATUS, DOCUMENT_TYPE,
 } = require('../../constants');
 
 const text = { type: 'string' };
-const email = { type: 'string', format: 'email', example: 'ana@example.com' };
+const email = { type: 'string', format: 'email', maxLength: 254, example: 'ana@example.com' };
 const id = { type: 'string', pattern: '^[a-fA-F0-9]{24}$', example: '507f1f77bcf86cd799439011' };
 const values = (options) => ({ type: 'string', enum: Object.values(options) });
 const ref = (name) => ({ $ref: `#/components/schemas/${name}` });
 const arrayOf = (name) => ({ type: 'array', items: ref(name) });
-const name = { type: 'string', minLength: 1, example: 'Ana Pérez' };
+const name = { type: 'string', minLength: 1, maxLength: 120, example: 'Ana Pérez' };
 const price = { type: 'number', minimum: 0, example: 12.5 };
 const stock = { type: 'integer', minimum: 0, maximum: Number.MAX_SAFE_INTEGER, example: 3 };
 
+const address = { type: 'string', minLength: 1, maxLength: 180 };
+const trackingCode = { type: 'string', pattern: '^SN-[A-F0-9]{24}$', example: 'SN-507F1F77BCF86CD799439011' };
+const history = { ...arrayOf('TrackingEvent'), minItems: 1, maxItems: 3 };
+const proofs = { ...arrayOf('FileMetadata'), maxItems: MAX_ATTACHMENTS };
+const editable = {
+  origin: { ...address, example: 'Av. Arequipa 100, Lima' },
+  destination: { ...address, example: 'Av. Larco 200, Miraflores' },
+  driverId: id,
+};
+
+function proofResponse(key, schema) {
+  return {
+    type: 'object', required: [key],
+    properties: {
+      [key]: { allOf: [ref(schema), { type: 'object', required: ['proofs'], properties: { proofs } }] },
+    },
+  };
+}
+
 const schemas = {
+  NewShipment: {
+    type: 'object', additionalProperties: false,
+    required: ['orderId', 'origin', 'destination'],
+    properties: { orderId: id, ...editable },
+    example: { orderId: id.example, origin: editable.origin.example, destination: editable.destination.example },
+  },
+  UpdateShipment: {
+    type: 'object', additionalProperties: false, minProperties: 1,
+    properties: { ...editable, status: { type: 'string', enum: ['IN_TRANSIT', 'DELIVERED'] } },
+    example: { status: 'IN_TRANSIT', driverId: id.example },
+  },
+  Shipment: {
+    type: 'object',
+    required: ['_id', 'orderId', 'origin', 'destination', 'driverId', 'trackingCode', 'status'],
+    properties: {
+      _id: id, orderId: id, ...editable, driverId: { ...id, nullable: true },
+      trackingCode, status: values(SHIPMENT_STATUS), history, proofs,
+    },
+  },
+  TrackingEvent: {
+    type: 'object', required: ['status', 'at'],
+    properties: { status: values(SHIPMENT_STATUS), at: { type: 'string', format: 'date-time' } },
+  },
+  Tracking: {
+    type: 'object', required: ['trackingCode', 'status', 'history'],
+    properties: { trackingCode, status: values(SHIPMENT_STATUS), history },
+  },
+  ShipmentProofResponse: proofResponse('shipment', 'Shipment'),
+  OrderProofResponse: proofResponse('order', 'Order'),
   User: {
     type: 'object',
     required: ['_id', 'name', 'email', 'role'],
@@ -21,7 +69,7 @@ const schemas = {
   NewUser: {
     type: 'object',
     required: ['name', 'email'],
-    properties: { name, email },
+    properties: { name, email, role: { type: 'string', enum: ['USER', 'DRIVER'], default: 'USER' } },
   },
   Product: {
     type: 'object',
@@ -47,7 +95,7 @@ const schemas = {
     properties: {
       userId: id,
       priority: { ...values(ORDER_PRIORITY), default: ORDER_PRIORITY.NORMAL },
-      items: { ...arrayOf('OrderItem'), minItems: 1 },
+      items: { ...arrayOf('OrderItem'), minItems: 1, maxItems: 50 },
     },
   },
   Order: {
@@ -91,23 +139,12 @@ const schemas = {
       user: {
         allOf: [
           ref('User'),
-          { type: 'object', required: ['documents'], properties: { documents: arrayOf('FileMetadata') } },
+          { type: 'object', required: ['documents'], properties: { documents: proofs } },
         ],
       },
     },
   },
-  DeliveryProofResponse: {
-    type: 'object',
-    required: ['delivery'],
-    properties: {
-      delivery: {
-        allOf: [
-          ref('Delivery'),
-          { type: 'object', required: ['proofs'], properties: { proofs: arrayOf('FileMetadata') } },
-        ],
-      },
-    },
-  },
+  DeliveryProofResponse: proofResponse('delivery', 'Delivery'),
   HealthResponse: {
     type: 'object',
     required: ['status', 'environment', 'uptime', 'timestamp'],
@@ -146,7 +183,7 @@ const schemas = {
       users: arrayOf('User'),
       drivers: arrayOf('User'),
       orders: arrayOf('Order'),
-      deliveries: arrayOf('Delivery'),
+      deliveries: arrayOf('Shipment'),
     },
   },
   SeedResponse: {
@@ -174,4 +211,4 @@ const schemas = {
   },
 };
 
-module.exports = { schemas, ref, arrayOf, id, values };
+module.exports = { trackingCode, schemas, ref, arrayOf, id, values };

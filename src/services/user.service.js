@@ -10,20 +10,22 @@ function getAll(query) {
 }
 
 async function create(data = {}) {
-  const { name, email } = data ?? {};
+  const { name, email, role = USER_ROLES.USER } = data ?? {};
 
-  if (typeof name !== 'string' || !name.trim()) {
+  if (typeof name !== 'string' || !name.trim() || name.trim().length > 120) {
     throw new AppError('INVALID_USER_NAME');
   }
 
-  if (typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+  if (typeof email !== 'string' || email.trim().length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
     throw new AppError('INVALID_EMAIL');
   }
+
+  if (![USER_ROLES.USER, USER_ROLES.DRIVER].includes(role)) throw new AppError('INVALID_USER_ROLE');
 
   const user = await userRepository.create({
     name: name.trim(),
     email: email.trim().toLowerCase(),
-    role: USER_ROLES.USER,
+    role,
   });
 
   if (user === null) throw new AppError('EMAIL_ALREADY_EXISTS');
