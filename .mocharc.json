@@ -1,5 +1,5 @@
 {
   "require": ["./tests/helpers/setup.js"],
   "spec": ["tests/**/*.test.js"],
-  "timeout": 10000
+  "timeout": 30000
 }

@@ -3,6 +3,7 @@ node_modules
 .env
 .env.*
 .git
+.github
 .gitignore
 logs
 uploads
@@ -16,3 +17,6 @@ temp
 *.swp
 *.log
 *.zip
+*.pem
+*.key
+README.md
